@@ -1,3 +1,4 @@
+
 const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
@@ -48,7 +49,11 @@ router.post('/', async (req, res) => {
         estado || 'confirmada',
       ]
     );
-    res.status(201).json({ id: result.insertId, mensaje: 'Cita creada correctamente' });
+
+    res.status(201).json({
+      id: result.insertId,
+      mensaje: 'Cita creada correctamente'
+    });
   } catch (error) {
     console.error('Error al crear cita:', error);
     res.status(500).json({ error: 'Error al guardar la cita' });
@@ -58,6 +63,7 @@ router.post('/', async (req, res) => {
 // PUT /api/citas/:id
 router.put('/:id', async (req, res) => {
   const { id } = req.params;
+
   const {
     mascota,
     responsable,
@@ -94,10 +100,45 @@ router.put('/:id', async (req, res) => {
         id,
       ]
     );
+
     res.json({ mensaje: 'Cita actualizada correctamente' });
   } catch (error) {
     console.error('Error al actualizar cita:', error);
     res.status(500).json({ error: 'Error al actualizar la cita' });
+  }
+});
+
+// DELETE /api/citas/:id
+// Cambia el estado a cancelada sin eliminar el registro
+router.delete('/:id', async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const [citas] = await pool.query(
+      'SELECT id FROM Citas WHERE id = ?',
+      [id]
+    );
+
+    if (citas.length === 0) {
+      return res.status(404).json({
+        error: 'No se encontró la cita'
+      });
+    }
+
+    await pool.query(
+      "UPDATE Citas SET estado = 'cancelada' WHERE id = ?",
+      [id]
+    );
+
+    res.json({
+      mensaje: 'Cita cancelada correctamente'
+    });
+
+  } catch (error) {
+    console.error('Error al cancelar cita:', error);
+    res.status(500).json({
+      error: 'Error al cancelar la cita'
+    });
   }
 });
 
