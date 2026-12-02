@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 
-const usuariosRoutes = require('./routes/usuarios.routes');
+const usuariosRoutes = require('./routes/usuario.routes');
 const citasRoutes = require('./routes/citas.routes');
 const productosRoutes = require('./routes/productos.routes');
 const ventasRoutes = require('./routes/ventas.routes');
@@ -17,6 +17,9 @@ app.use('/api', usuariosRoutes);
 app.use('/api/citas', citasRoutes);
 app.use('/api/productos', productosRoutes);
 app.use('/api/ventas', ventasRoutes);
+const mascotasRoutes = require('./routes/mascotas.routes');
+// ...
+app.use('/api/mascotas', mascotasRoutes);
 
 const PORT = 3000;
 app.listen(PORT, () => {
